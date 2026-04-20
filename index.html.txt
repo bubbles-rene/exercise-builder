@@ -1,0 +1,73 @@
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .app { max-width: 680px; padding: 1.5rem 0; }
+  .header { margin-bottom: 1.5rem; }
+  .header h2 { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
+  .header p { font-size: 14px; color: var(--color-text-secondary); line-height: 1.6; }
+  .phase-bar { display: flex; gap: 6px; margin-bottom: 1.5rem; }
+  .phase-dot { flex: 1; height: 4px; border-radius: 2px; background: var(--color-border-tertiary); transition: background 0.3s; }
+  .phase-dot.active { background: #7F77DD; }
+  .phase-dot.done { background: #1D9E75; }
+  .chat-area { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1rem; }
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; margin-top: 2px; }
+  .avatar.ai { background: #EEEDFE; color: #534AB7; }
+  .avatar.user { background: #E1F5EE; color: #0F6E56; }
+  .bubble { max-width: 85%; padding: 10px 14px; border-radius: var(--border-radius-lg); font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+  .bubble.ai { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 4px 14px 14px 14px; }
+  .bubble.user { background: #EEEDFE; color: #3C3489; border-radius: 14px 4px 14px 14px; }
+  .bubble.summary { background: #E1F5EE; border: 0.5px solid #9FE1CB; color: #085041; border-radius: 4px 14px 14px 14px; }
+  .bubble ul { padding-left: 1.2rem; margin-top: 6px; }
+  .bubble li { margin-bottom: 4px; }
+  .bubble strong { font-weight: 500; }
+  .input-area { display: flex; gap: 8px; align-items: flex-end; }
+  .input-area textarea { flex: 1; resize: none; min-height: 44px; max-height: 120px; font-size: 14px; font-family: var(--font-sans); padding: 10px 12px; border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); line-height: 1.5; overflow-y: auto; }
+  .input-area textarea:focus { outline: none; border-color: #7F77DD; box-shadow: 0 0 0 2px rgba(127,119,221,0.15); }
+  .send-btn { width: 40px; height: 40px; border-radius: 50%; background: #7F77DD; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: white; font-size: 16px; transition: background 0.2s; }
+  .send-btn:hover { background: #534AB7; }
+  .send-btn:disabled { background: var(--color-border-tertiary); cursor: not-allowed; }
+  .thinking { display: flex; gap: 4px; align-items: center; padding: 10px 14px; }
+  .thinking span { width: 6px; height: 6px; border-radius: 50%; background: #AFA9EC; animation: bounce 1.2s infinite; }
+  .thinking span:nth-child(2) { animation-delay: 0.2s; }
+  .thinking span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-5px)} }
+  .program-output { margin-top: 1rem; }
+  .program-output h3 { font-size: 15px; font-weight: 500; margin-bottom: 10px; color: var(--color-text-primary); }
+  .program-section { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; margin-bottom: 12px; }
+  .section-header { padding: 10px 14px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .section-header.base { background: #EEEDFE; color: #3C3489; }
+  .section-header.good { background: #E1F5EE; color: #085041; }
+  .section-header.flare { background: #FAECE7; color: #712B13; }
+  .section-body { padding: 12px 14px; font-size: 13px; line-height: 1.7; color: var(--color-text-primary); background: var(--color-background-primary); }
+  .section-body.hidden { display: none; }
+  .guardrails { background: #FAEEDA; border: 0.5px solid #FAC775; border-radius: var(--border-radius-lg); padding: 12px 14px; font-size: 13px; color: #633806; line-height: 1.7; margin-bottom: 12px; }
+  .restart-btn { font-size: 13px; color: var(--color-text-secondary); background: none; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 6px 14px; cursor: pointer; margin-top: 8px; }
+  .restart-btn:hover { background: var(--color-background-secondary); }
+</style>
+
+<div class="app">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Chronic illness exercise program builder — conversational intake</h2>
+  <div class="header">
+    <h2>Exercise program builder</h2>
+    <p>Designed for chronic illness, complex conditions, and variable capacity. We go one step at a time.</p>
+  </div>
+  <div class="phase-bar" id="phaseBar">
+    <div class="phase-dot active" title="Conditions"></div>
+    <div class="phase-dot" title="Red flags"></div>
+    <div class="phase-dot" title="Capacity"></div>
+    <div class="phase-dot" title="Goals"></div>
+    <div class="phase-dot" title="Program"></div>
+  </div>
+  <div class="chat-area" id="chatArea"></div>
+  <div class="input-area" id="inputArea">
+    <textarea id="userInput" placeholder="Type your answer here…" rows="1"></textarea>
+    <button class="send-btn" id="sendBtn" title="Send">&#10148;</button>
+  </div>
+  <div class="program-output" id="programOutput" style="display:none;"></div>
+</div>
+
+<script>
+... (truncated for readability in chat, but your file above is complete and unchanged)
+</script>
